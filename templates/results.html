@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Success — WorkForce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0c0d10; --surface:#14161b; --border:#2a2d38; --gold:#f5c842; --text:#e8eaf0; --muted:#6b7280; --green:#3ecf8e; }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif;
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+  }
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:48px 40px; text-align:center;
+    width:380px; max-width:94vw; animation:scaleIn .4s ease;
+  }
+  .check {
+    width:64px; height:64px; background:rgba(62,207,142,.15);
+    border:2px solid rgba(62,207,142,.4);
+    border-radius:50%; font-size:28px;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 20px;
+    animation:pop .5s .2s ease both;
+  }
+  h1 { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; margin-bottom:8px; }
+  p { color:var(--muted); font-size:14px; margin-bottom:28px; line-height:1.5; }
+  .btn {
+    display:inline-block; padding:12px 28px;
+    background:var(--gold); color:#000;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:14px;
+    border-radius:9px; text-decoration:none; transition:background .2s;
+  }
+  .btn:hover { background:#e0a800; }
+  @keyframes scaleIn { from{opacity:0;transform:scale(.92)} to{opacity:1;transform:scale(1)} }
+  @keyframes pop { from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1} }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="check">✓</div>
+  <h1>{{ message }}</h1>
+  <p>Everything went through successfully. You're all set.</p>
+  <a class="btn" href="{{ back }}">← Go Back</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkForce — On-Demand Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0c0d10;
+    --surface:  #14161b;
+    --surface2: #1c1f27;
+    --border:   #2a2d38;
+    --gold:     #f5c842;
+    --gold2:    #e0a800;
+    --text:     #e8eaf0;
+    --muted:    #6b7280;
+    --danger:   #e05252;
+    --success:  #3ecf8e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ─────────────────────────────── */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(12,13,16,0.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--gold); }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    margin-left: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links .btn-nav {
+    background: var(--gold);
+    color: #000;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .nav-links .btn-nav:hover { background: var(--gold2); }
+
+  /* ── HERO ────────────────────────────── */
+  .hero {
+    text-align: center;
+    padding: 80px 20px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 10%, rgba(245,200,66,.12), transparent);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(245,200,66,.12);
+    color: var(--gold);
+    border: 1px solid rgba(245,200,66,.3);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeDown .6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 7vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    animation: fadeDown .7s .1s ease both;
+  }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero p {
+    color: var(--muted);
+    font-size: 17px;
+    margin-top: 16px;
+    max-width: 500px;
+    margin-inline: auto;
+    line-height: 1.6;
+    animation: fadeDown .7s .2s ease both;
+  }
+
+  /* ── SERVICES GRID ───────────────────── */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 56px;
+    margin-bottom: 24px;
+  }
+
+  .services {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    padding: 0 24px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+    animation: fadeUp .6s ease both;
+  }
+  .card:nth-child(2) { animation-delay: .1s; }
+  .card:nth-child(3) { animation-delay: .2s; }
+  .card:nth-child(4) { animation-delay: .3s; }
+
+  .card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+    box-shadow: 0 16px 40px rgba(245,200,66,.12);
+  }
+  .card-img {
+    width: 100%; height: 130px;
+    object-fit: cover;
+    display: block;
+    filter: brightness(.85);
+    transition: filter .3s;
+  }
+  .card:hover .card-img { filter: brightness(1); }
+  .card-body {
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-body h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .card-arrow {
+    color: var(--gold);
+    font-size: 18px;
+    transition: transform .2s;
+  }
+  .card:hover .card-arrow { transform: translateX(4px); }
+
+  /* ── BOOKING FORM ────────────────────── */
+  .form-section {
+    max-width: 560px;
+    margin: 0 auto 60px;
+    padding: 0 24px;
+    animation: fadeUp .8s .3s ease both;
+  }
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 36px 32px;
+  }
+  .form-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 24px;
+  }
+  .form-card h2 span { color: var(--gold); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  input, select {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input::placeholder { color: var(--muted); }
+  input:focus, select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245,200,66,.1);
+  }
+  select option { background: var(--surface2); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--gold);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { background: var(--gold2); }
+  .btn-primary:active { transform: scale(.98); }
+
+  /* ── LOADER ──────────────────────────── */
+  .loader { display: none; text-align: center; margin-top: 14px; }
+  .spinner {
+    width: 28px; height: 28px;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: auto;
+  }
+  .loader p { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  /* ── MODAL ───────────────────────────── */
+  .modal {
+    display: none; position: fixed;
+    inset: 0; z-index: 200;
+    background: rgba(0,0,0,.7);
+    align-items: center; justify-content: center;
+  }
+  .modal.active { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px 28px;
+    width: 340px;
+    max-width: 95vw;
+    animation: scaleIn .25s ease;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .modal-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .close-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: color .2s, border-color .2s;
+  }
+  .close-btn:hover { color: var(--text); border-color: var(--text); }
+
+  .modal-perks {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .perk {
+    background: rgba(245,200,66,.08);
+    border: 1px solid rgba(245,200,66,.2);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .worker-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .worker-avatar {
+    width: 38px; height: 38px;
+    background: var(--gold);
+    color: #000;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .worker-info { flex: 1; }
+  .worker-info .name { font-weight: 600; font-size: 14px; }
+  .worker-info .rating { color: var(--gold); font-size: 12px; margin-top: 2px; }
+
+  .btn-book {
+    width: 100%;
+    padding: 13px;
+    background: var(--gold);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    border: none; border-radius: 9px;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: background .2s;
+  }
+  .btn-book:hover { background: var(--gold2); }
+
+  /* ── FOOTER LINKS ────────────────────── */
+  .footer-links {
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    margin: 0 12px;
+    transition: color .2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ── ANIMATIONS ──────────────────────── */
+  @keyframes fadeDown {
+    from { opacity:0; transform: translateY(-16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(24px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity:0; transform: scale(.94); }
+    to   { opacity:1; transform: scale(1); }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Work<span>Force</span></div>
+  <div class="nav-links">
+    <a href="/worker-login">Worker Login</a>
+    <a href="/worker">Join as Worker</a>
+    <a href="/login" class="btn-nav">Admin</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">⚡ Instant Booking</div>
+  <h1>Skilled workers,<br><em>at your doorstep.</em></h1>
+  <p>Book verified cooks, cleaners, electricians & plumbers in seconds. Transparent pricing, rated workers.</p>
+</section>
+
+<!-- SERVICE CARDS -->
+<p class="section-title">— Choose a Service —</p>
+<div class="services">
+  <div class="card" onclick="openModal('Cook','🍳')">
+    <img class="card-img" src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=500" alt="Cook">
+    <div class="card-body"><h3>Cook</h3><span class="card-arrow">→</span></div>
+  </div>
+  <div class="card" onclick="openModal('Cleaning','🧹')">
+    <img class="card-img" src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=500" alt="Cleaning">
+    <div class="card-body"><h3>Cleaning</h3><span class="card-arrow">→</span></div>
+  </div>
+  <div class="card" onclick="openModal('Electrician','⚡')">
+    <img class="card-img" src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=500" alt="Electrician">
+    <div class="card-body"><h3>Electrician</h3><span class="card-arrow">→</span></div>
+  </div>
+  <div class="card" onclick="openModal('Plumber','🔧')">
+    <img class="card-img" src="https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=500" alt="Plumber">
+    <div class="card-body"><h3>Plumber</h3><span class="card-arrow">→</span></div>
+  </div>
+</div>
+
+<!-- BOOKING FORM -->
+<div class="form-section">
+  <div class="form-card">
+    <h2>Book a <span>Service</span></h2>
+    <form method="POST" action="/request" onsubmit="showLoader()">
+      <div class="form-group">
+        <label>Service</label>
+        <select name="service" id="serviceSelect">
+          <option>Cook</option>
+          <option>Cleaning</option>
+          <option>Electrician</option>
+          <option>Plumber</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" name="location" placeholder="Your address" required>
+        </div>
+        <div class="form-group">
+          <label>Preferred Time</label>
+          <input type="text" name="time" placeholder="e.g. 10am–12pm" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Budget (₹)</label>
+        <input type="number" name="budget" placeholder="Enter your budget" required>
+      </div>
+      <button class="btn-primary" type="submit">🚀 Book Now</button>
+      <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p>Placing your booking…</p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="footer-links">
+  <a href="/worker">Register as Worker</a>
+  <a href="/worker-login">Worker Portal</a>
+  <a href="/login">Admin Panel</a>
+</div>
+
+<!-- SERVICE MODAL -->
+<div class="modal" id="modal" onclick="closeOnBackdrop(event)">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-header">
+      <h2 id="modalTitle"></h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-perks">
+      <span class="perk">✔ Verified</span>
+      <span class="perk">⭐ Rated</span>
+      <span class="perk">₹ From ₹199</span>
+    </div>
+    <div id="workerList"></div>
+    <button class="btn-book" onclick="scrollToForm()">Book This Service →</button>
+  </div>
+</div>
+
+<script>
+  const demoWorkers = {
+    Cook:        [{name:"Raju Mehta", rating:"⭐ 4.8"},{name:"Priya Sharma", rating:"⭐ 4.6"}],
+    Cleaning:    [{name:"Suresh Das",  rating:"⭐ 4.7"},{name:"Anita Rao",    rating:"⭐ 4.5"}],
+    Electrician: [{name:"Vikram K",   rating:"⭐ 4.9"},{name:"Dev Nair",     rating:"⭐ 4.4"}],
+    Plumber:     [{name:"Ravi Kumar", rating:"⭐ 4.6"},{name:"Mohan Lal",    rating:"⭐ 4.3"}],
+  };
+
+  function openModal(service, icon) {
+    document.getElementById("modalTitle").textContent = icon + " " + service;
+    document.getElementById("serviceSelect").value = service;
+    const workers = demoWorkers[service] || [];
+    document.getElementById("workerList").innerHTML = workers.map(w =>
+      `<div class="worker-card">
+        <div class="worker-avatar">${w.name[0]}</div>
+        <div class="worker-info">
+          <div class="name">${w.name}</div>
+          <div class="rating">${w.rating}</div>
+        </div>
+       </div>`
+    ).join("");
+    document.getElementById("modal").classList.add("active");
+  }
+
+  function closeModal() {
+    document.getElementById("modal").classList.remove("active");
+  }
+
+  function closeOnBackdrop(e) {
+    if (e.target === document.getElementById("modal")) closeModal();
+  }
+
+  function scrollToForm() {
+    closeModal();
+    document.querySelector(".form-card").scrollIntoView({behavior:"smooth"});
+  }
+
+  function showLoader() {
+    document.getElementById("loader").style.display = "block";
+  }
+</script>
+</body>
+</html>

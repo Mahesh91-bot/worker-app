@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join as Worker — WorkForce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0c0d10; --surface:#14161b; --surface2:#1c1f27;
+    --border:#2a2d38; --gold:#f5c842; --gold2:#e0a800;
+    --text:#e8eaf0; --muted:#6b7280; --green:#3ecf8e;
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; padding:24px;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background:radial-gradient(ellipse 60% 40% at 50% 0%, rgba(245,200,66,.07), transparent);
+    pointer-events:none;
+  }
+
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:40px 36px; width:440px; max-width:96vw;
+    animation:fadeUp .5s ease;
+    position:relative;
+  }
+
+  .back-link {
+    display:inline-flex; align-items:center; gap:6px;
+    color:var(--muted); font-size:13px; text-decoration:none;
+    margin-bottom:28px; transition:color .2s;
+  }
+  .back-link:hover { color:var(--gold); }
+
+  .header-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(62,207,142,.08); border:1px solid rgba(62,207,142,.2);
+    color:var(--green); padding:5px 12px; border-radius:20px;
+    font-size:12px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
+    margin-bottom:16px;
+  }
+  h1 { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:28px; line-height:1.5; }
+
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .form-group { margin-bottom:18px; }
+  label { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin-bottom:7px; }
+  input, select {
+    width:100%; padding:12px 14px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:9px; color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:14px;
+    outline:none; transition:border-color .2s, box-shadow .2s;
+  }
+  input::placeholder { color:var(--muted); }
+  input:focus, select:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,200,66,.1); }
+  select option { background:var(--surface2); }
+
+  .btn {
+    width:100%; padding:14px;
+    background:var(--gold); color:#000;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:15px;
+    border:none; border-radius:9px; cursor:pointer;
+    transition:background .2s, transform .1s; margin-top:4px;
+  }
+  .btn:hover { background:var(--gold2); }
+  .btn:active { transform:scale(.98); }
+
+  .loader { display:none; text-align:center; margin-top:14px; }
+  .spinner { width:26px; height:26px; border:3px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:spin 1s linear infinite; margin:auto; }
+  .loader p { font-size:13px; color:var(--muted); margin-top:8px; }
+
+  .perks { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+  .perk { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+  .perk::before { content:'✓'; color:var(--green); font-weight:700; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="card">
+  <a href="/" class="back-link">← Home</a>
+  <div class="header-badge">👷 Worker Registration</div>
+  <h1>Join WorkForce</h1>
+  <p class="sub">Register and start receiving jobs in your area today.</p>
+
+  <div class="perks">
+    <span class="perk">Flexible hours</span>
+    <span class="perk">Direct payments</span>
+    <span class="perk">Verified badge</span>
+    <span class="perk">Local jobs</span>
+  </div>
+
+  <form method="POST" action="/add-worker" onsubmit="showLoader()">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="Your name" required>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" name="phone" placeholder="10-digit number" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Skill / Service</label>
+        <select name="service">
+          <option>Cook</option>
+          <option>Cleaning</option>
+          <option>Electrician</option>
+          <option>Plumber</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" name="location" placeholder="Your area" required>
+      </div>
+    </div>
+    <button class="btn" type="submit">🚀 Register Now</button>
+    <div class="loader" id="loader">
+      <div class="spinner"></div>
+      <p>Registering your profile…</p>
+    </div>
+  </form>
+</div>
+
+<script>
+  function showLoader() {
+    document.getElementById("loader").style.display = "block";
+  }
+</script>
+</body>
+</html>

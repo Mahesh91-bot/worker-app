@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — WorkForce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0c0d10; --surface:#14161b; --surface2:#1c1f27;
+    --border:#2a2d38; --gold:#f5c842; --gold2:#e0a800;
+    --text:#e8eaf0; --muted:#6b7280;
+    --green:#3ecf8e; --orange:#f59e42; --blue:#5b8dee; --red:#e05252;
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; }
+
+  nav {
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:16px 24px; display:flex; justify-content:space-between; align-items:center;
+    position:sticky; top:0; z-index:50;
+  }
+  .logo { font-family:'Syne',sans-serif; font-size:19px; font-weight:800; }
+  .logo span { color:var(--gold); }
+  .worker-pill {
+    display:flex; align-items:center; gap:10px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:30px; padding:6px 14px 6px 8px;
+    font-size:13px;
+  }
+  .worker-avatar {
+    width:28px; height:28px; background:var(--gold); color:#000;
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-weight:800; font-size:12px;
+  }
+
+  /* STAT PILLS */
+  .stats { display:flex; gap:12px; padding:20px 24px 0; flex-wrap:wrap; }
+  .stat {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:14px 20px;
+    display:flex; align-items:center; gap:10px;
+    flex:1; min-width:120px;
+  }
+  .stat-num { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+  .stat-lbl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.7px; font-weight:600; }
+
+  /* JOB CARDS */
+  .jobs-section { padding:24px; }
+  .jobs-section h2 { font-family:'Syne',sans-serif; font-size:17px; font-weight:800; margin-bottom:16px; }
+
+  .job-grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+
+  .job-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:20px; transition:border-color .25s;
+    animation:fadeUp .4s ease both;
+  }
+  .job-card:hover { border-color:rgba(245,200,66,.3); }
+
+  .job-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .job-service { font-family:'Syne',sans-serif; font-size:16px; font-weight:800; }
+  .job-id { font-size:11px; color:var(--muted); }
+
+  .job-details { display:grid; gap:8px; margin-bottom:16px; }
+  .job-detail { display:flex; align-items:center; gap:8px; font-size:13px; }
+  .job-detail .icon { font-size:14px; width:20px; text-align:center; }
+  .job-detail .val { color:var(--text); }
+  .job-detail .lbl { color:var(--muted); font-size:12px; }
+
+  .badge {
+    display:inline-block; padding:4px 10px; border-radius:20px;
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px;
+  }
+  .badge-assigned { background:rgba(91,141,238,.15); color:var(--blue); border:1px solid rgba(91,141,238,.3); }
+  .badge-accepted { background:rgba(245,200,66,.15); color:var(--gold); border:1px solid rgba(245,200,66,.3); }
+  .badge-completed{ background:rgba(62,207,142,.15); color:var(--green); border:1px solid rgba(62,207,142,.3); }
+  .badge-rejected { background:rgba(224,82,82,.15); color:var(--red); border:1px solid rgba(224,82,82,.3); }
+  .badge-pending  { background:rgba(245,158,66,.15); color:var(--orange); border:1px solid rgba(245,158,66,.3); }
+
+  .job-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { padding:9px 16px; border:none; border-radius:8px; cursor:pointer; font-family:'Syne',sans-serif; font-weight:700; font-size:12px; text-decoration:none; display:inline-block; transition:opacity .2s, transform .1s; }
+  .btn:active { transform:scale(.97); }
+  .btn-accept { background:var(--green); color:#000; }
+  .btn-reject { background:transparent; border:1px solid var(--red); color:var(--red); }
+  .btn-reject:hover { background:rgba(224,82,82,.1); }
+  .btn-complete { background:var(--blue); color:white; }
+
+  .empty {
+    text-align:center; padding:60px 20px; color:var(--muted); font-size:14px;
+    border:1px dashed var(--border); border-radius:14px;
+  }
+  .empty .big { font-size:40px; margin-bottom:12px; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(18px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Work<span>Force</span></div>
+  <div class="worker-pill">
+    <div class="worker-avatar">{{ worker_name[0] }}</div>
+    {{ worker_name }}
+  </div>
+</nav>
+
+{% set total     = jobs|length %}
+{% set pending_j = jobs|selectattr(5,'in',['assigned'])|list|length %}
+{% set active_j  = jobs|selectattr(5,'equalto','accepted')|list|length %}
+{% set done_j    = jobs|selectattr(5,'equalto','completed')|list|length %}
+
+<div class="stats">
+  <div class="stat"><div class="stat-num">{{ total }}</div><div class="stat-lbl">Total Jobs</div></div>
+  <div class="stat"><div class="stat-num" style="color:var(--blue)">{{ pending_j }}</div><div class="stat-lbl">New</div></div>
+  <div class="stat"><div class="stat-num" style="color:var(--gold)">{{ active_j }}</div><div class="stat-lbl">In Progress</div></div>
+  <div class="stat"><div class="stat-num" style="color:var(--green)">{{ done_j }}</div><div class="stat-lbl">Completed</div></div>
+</div>
+
+<div class="jobs-section">
+  <h2>Your Jobs</h2>
+
+  {% if jobs %}
+  <div class="job-grid">
+    {% for job in jobs %}
+    <div class="job-card" style="animation-delay:{{ loop.index0 * 0.05 }}s">
+      <div class="job-header">
+        <span class="job-service">{{ job[1] }}</span>
+        <span class="badge badge-{{ job[5] or 'pending' }}">{{ job[5] or 'pending' }}</span>
+      </div>
+      <div class="job-details">
+        <div class="job-detail"><span class="icon">📍</span><span class="val">{{ job[2] }}</span></div>
+        <div class="job-detail"><span class="icon">🕐</span><span class="val">{{ job[3] }}</span></div>
+        <div class="job-detail"><span class="icon">💰</span><span class="val">₹{{ job[4] }}</span></div>
+      </div>
+      <div class="job-actions">
+        {% if job[5] == 'assigned' %}
+          <a class="btn btn-accept" href="/accept/{{ job[0] }}/{{ worker_id }}">✓ Accept</a>
+          <a class="btn btn-reject" href="/reject/{{ job[0] }}/{{ worker_id }}">✕ Decline</a>
+        {% elif job[5] == 'accepted' %}
+          <a class="btn btn-complete" href="/complete/{{ job[0] }}/{{ worker_id }}">Mark Complete ✓</a>
+        {% elif job[5] == 'completed' %}
+          <span style="color:var(--green);font-size:13px;font-weight:600;">✅ Job Done</span>
+        {% else %}
+          <span style="color:var(--muted);font-size:13px;">⏳ Awaiting assignment</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="big">📭</div>
+    No jobs assigned to you yet. Check back soon!
+  </div>
+  {% endif %}
+</div>
+
+</body>
+</html>

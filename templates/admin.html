@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — WorkForce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0c0d10; --surface:#14161b; --surface2:#1c1f27;
+    --border:#2a2d38; --gold:#f5c842; --gold2:#e0a800;
+    --text:#e8eaf0; --muted:#6b7280;
+    --green:#3ecf8e; --orange:#f59e42; --blue:#5b8dee;
+    --red:#e05252;
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; }
+
+  /* NAV */
+  nav {
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:16px 28px;
+    display:flex; justify-content:space-between; align-items:center;
+    position:sticky; top:0; z-index:50;
+  }
+  .logo { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; }
+  .logo span { color:var(--gold); }
+  .nav-right { display:flex; align-items:center; gap:16px; }
+  .nav-right span { font-size:13px; color:var(--muted); }
+  .btn-logout {
+    background:transparent; border:1px solid var(--border);
+    color:var(--muted); padding:7px 14px; border-radius:7px;
+    font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer;
+    transition:border-color .2s, color .2s; text-decoration:none;
+    display:inline-block;
+  }
+  .btn-logout:hover { border-color:var(--red); color:var(--red); }
+
+  /* STATS */
+  .stats { display:flex; gap:16px; padding:24px 28px 0; flex-wrap:wrap; }
+  .stat-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:16px 22px;
+    display:flex; align-items:center; gap:14px;
+    flex:1; min-width:140px;
+  }
+  .stat-icon { font-size:24px; }
+  .stat-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; font-weight:600; }
+  .stat-value { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; margin-top:2px; }
+
+  /* TABLE SECTION */
+  .table-section { padding:24px 28px; }
+  .section-header {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:16px;
+  }
+  .section-header h2 { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; }
+
+  .table-wrap {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; overflow:hidden; overflow-x:auto;
+  }
+  table { width:100%; border-collapse:collapse; min-width:800px; }
+  thead { background:var(--surface2); }
+  th {
+    font-family:'Syne',sans-serif; font-size:11px; font-weight:700;
+    text-transform:uppercase; letter-spacing:1px; color:var(--muted);
+    padding:14px 16px; text-align:left;
+  }
+  td { padding:14px 16px; border-top:1px solid var(--border); font-size:14px; vertical-align:middle; }
+  tr:hover td { background:rgba(255,255,255,.02); }
+
+  /* STATUS BADGES */
+  .badge {
+    display:inline-block;
+    padding:4px 10px; border-radius:20px;
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px;
+  }
+  .badge-pending  { background:rgba(245,158,66,.15); color:var(--orange); border:1px solid rgba(245,158,66,.3); }
+  .badge-assigned { background:rgba(91,141,238,.15);  color:var(--blue);   border:1px solid rgba(91,141,238,.3); }
+  .badge-accepted { background:rgba(245,200,66,.15);  color:var(--gold);   border:1px solid rgba(245,200,66,.3); }
+  .badge-completed{ background:rgba(62,207,142,.15);  color:var(--green);  border:1px solid rgba(62,207,142,.3); }
+  .badge-rejected { background:rgba(224,82,82,.15);   color:var(--red);    border:1px solid rgba(224,82,82,.3); }
+
+  /* ASSIGN FORM */
+  .assign-form { display:flex; gap:6px; align-items:center; }
+  .assign-form select {
+    background:var(--surface2); border:1px solid var(--border);
+    color:var(--text); padding:7px 10px; border-radius:7px;
+    font-family:'DM Sans',sans-serif; font-size:13px; outline:none;
+    transition:border-color .2s;
+  }
+  .assign-form select:focus { border-color:var(--gold); }
+  .assign-form select option { background:var(--surface2); }
+  .btn-assign {
+    background:var(--gold); color:#000;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:12px;
+    padding:7px 12px; border:none; border-radius:7px; cursor:pointer;
+    white-space:nowrap; transition:background .2s;
+  }
+  .btn-assign:hover { background:var(--gold2); }
+
+  /* RATING FORM */
+  .rate-form { display:flex; gap:6px; align-items:center; }
+  .rate-form select {
+    background:var(--surface2); border:1px solid var(--border);
+    color:var(--gold); padding:6px 8px; border-radius:7px;
+    font-size:13px; outline:none;
+  }
+  .btn-rate {
+    background:transparent; border:1px solid var(--gold);
+    color:var(--gold); font-size:12px; font-weight:600;
+    padding:6px 10px; border-radius:7px; cursor:pointer;
+    transition:background .2s, color .2s;
+  }
+  .btn-rate:hover { background:var(--gold); color:#000; }
+
+  .rating-display { color:var(--gold); font-weight:600; }
+
+  /* DELETE */
+  .btn-delete {
+    background:transparent; border:1px solid rgba(224,82,82,.3);
+    color:var(--red); font-size:12px; font-weight:600;
+    padding:6px 12px; border-radius:7px; cursor:pointer;
+    text-decoration:none; transition:background .2s;
+  }
+  .btn-delete:hover { background:rgba(224,82,82,.1); }
+
+  .empty { text-align:center; padding:48px; color:var(--muted); font-size:14px; }
+  .id-cell { font-family:'Syne',sans-serif; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Work<span>Force</span> <span style="font-size:12px;font-family:'DM Sans',sans-serif;color:var(--muted);font-weight:400;"> / Admin</span></div>
+  <div class="nav-right">
+    <span>Welcome, Admin</span>
+    <a href="/logout" class="btn-logout">Sign Out</a>
+  </div>
+</nav>
+
+<!-- STATS -->
+<div class="stats">
+  {% set total    = data|length %}
+  {% set pending  = data|selectattr(6, 'equalto', 'pending')|list|length %}
+  {% set assigned = data|selectattr(6, 'in', ['assigned','accepted'])|list|length %}
+  {% set done     = data|selectattr(6, 'equalto', 'completed')|list|length %}
+  <div class="stat-card"><div class="stat-icon">📋</div><div><div class="stat-label">Total Requests</div><div class="stat-value">{{ total }}</div></div></div>
+  <div class="stat-card"><div class="stat-icon">⏳</div><div><div class="stat-label">Pending</div><div class="stat-value" style="color:var(--orange)">{{ pending }}</div></div></div>
+  <div class="stat-card"><div class="stat-icon">🔧</div><div><div class="stat-label">In Progress</div><div class="stat-value" style="color:var(--blue)">{{ assigned }}</div></div></div>
+  <div class="stat-card"><div class="stat-icon">✅</div><div><div class="stat-label">Completed</div><div class="stat-value" style="color:var(--green)">{{ done }}</div></div></div>
+  <div class="stat-card"><div class="stat-icon">👷</div><div><div class="stat-label">Workers</div><div class="stat-value">{{ workers|length }}</div></div></div>
+</div>
+
+<!-- TABLE -->
+<div class="table-section">
+  <div class="section-header">
+    <h2>All Requests</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Service</th>
+          <th>Location</th>
+          <th>Time</th>
+          <th>Budget</th>
+          <th>Worker</th>
+          <th>Status</th>
+          <th>Assign</th>
+          <th>Rating</th>
+          <th>Del</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data %}
+        <tr>
+          <td class="id-cell">#{{ row[0] }}</td>
+          <td><strong>{{ row[1] }}</strong></td>
+          <td>{{ row[2] }}</td>
+          <td>{{ row[3] }}</td>
+          <td>₹{{ row[4] }}</td>
+          <td>{{ row[5] if row[5] else '<span style="color:var(--muted);font-size:12px">Unassigned</span>'|safe }}</td>
+          <td>
+            <span class="badge badge-{{ row[6] or 'pending' }}">{{ row[6] or 'pending' }}</span>
+          </td>
+          <td>
+            <form class="assign-form" method="POST" action="/assign">
+              <input type="hidden" name="request_id" value="{{ row[0] }}">
+              <select name="worker_id">
+                {% for w in workers %}
+                <option value="{{ w[0] }}">{{ w[1] }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn-assign" type="submit">Assign</button>
+            </form>
+          </td>
+          <td>
+            {% if row[6] == 'completed' and not row[7] %}
+            <form class="rate-form" method="POST" action="/rate/{{ row[0] }}">
+              <select name="rating">
+                <option value="5">⭐5</option>
+                <option value="4">⭐4</option>
+                <option value="3">⭐3</option>
+                <option value="2">⭐2</option>
+                <option value="1">⭐1</option>
+              </select>
+              <button class="btn-rate" type="submit">Rate</button>
+            </form>
+            {% elif row[7] %}
+            <span class="rating-display">⭐ {{ row[7] }}</span>
+            {% else %}
+            <span style="color:var(--muted);font-size:13px">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <a class="btn-delete" href="/delete/{{ row[0] }}" onclick="return confirm('Delete this request?')">✕</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="empty">No requests yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>

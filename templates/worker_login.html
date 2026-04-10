@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worker Login — WorkForce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0c0d10; --surface:#14161b; --surface2:#1c1f27;
+    --border:#2a2d38; --gold:#f5c842; --gold2:#e0a800;
+    --text:#e8eaf0; --muted:#6b7280; --red:#e05252; --green:#3ecf8e;
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background:radial-gradient(ellipse 50% 50% at 50% 0%, rgba(62,207,142,.06), transparent);
+    pointer-events:none;
+  }
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:40px 36px;
+    width:380px; max-width:94vw;
+    animation:fadeUp .5s ease;
+  }
+  .icon { font-size:40px; text-align:center; margin-bottom:16px; }
+  h1 { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; text-align:center; margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:14px; text-align:center; margin-bottom:30px; }
+  label { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin-bottom:7px; }
+  .form-group { margin-bottom:20px; }
+  input {
+    width:100%; padding:13px 14px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:9px; color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:15px;
+    outline:none; transition:border-color .2s, box-shadow .2s;
+    letter-spacing:.5px;
+  }
+  input::placeholder { color:var(--muted); letter-spacing:0; }
+  input:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(62,207,142,.1); }
+
+  .error-msg {
+    background:rgba(224,82,82,.1); border:1px solid rgba(224,82,82,.3);
+    color:var(--red); padding:10px 14px; border-radius:8px;
+    font-size:13px; margin-bottom:18px; text-align:center;
+  }
+  .btn {
+    width:100%; padding:14px;
+    background:var(--green); color:#000;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:15px;
+    border:none; border-radius:9px; cursor:pointer;
+    transition:background .2s, transform .1s;
+  }
+  .btn:hover { background:#30b87a; }
+  .btn:active { transform:scale(.98); }
+
+  .divider { text-align:center; color:var(--muted); font-size:13px; margin:20px 0; }
+  .btn-register {
+    display:block; width:100%; padding:13px;
+    background:transparent; border:1px solid var(--border);
+    color:var(--muted); font-family:'Syne',sans-serif; font-weight:700; font-size:14px;
+    border-radius:9px; cursor:pointer; text-decoration:none; text-align:center;
+    transition:border-color .2s, color .2s;
+  }
+  .btn-register:hover { border-color:var(--gold); color:var(--gold); }
+  .footer-link { text-align:center; margin-top:20px; }
+  .footer-link a { color:var(--muted); font-size:13px; text-decoration:none; transition:color .2s; }
+  .footer-link a:hover { color:var(--gold); }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">👷</div>
+  <h1>Worker Portal</h1>
+  <p class="sub">Enter your registered phone number</p>
+
+  {% if error %}
+  <div class="error-msg">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST">
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input type="tel" name="phone" placeholder="e.g. 9876543210" required autofocus>
+    </div>
+    <button class="btn" type="submit">Access Dashboard →</button>
+  </form>
+
+  <div class="divider">— or —</div>
+  <a href="/worker" class="btn-register">Register as a New Worker</a>
+  <div class="footer-link"><a href="/">← Back to Home</a></div>
+</div>
+</body>
+</html>
